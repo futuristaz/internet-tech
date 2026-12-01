@@ -7,6 +7,12 @@ info:
     Genre, game and DLC endpoints. Request bodies are validated against the lab 2 JSON Schema;
     invalid bodies return 400 with a `details` list of schema errors.
 
+    The API exchanges JSON only. These responses apply to every endpoint, always with a JSON `{ "error": ... }` body:
+    - **400** – the request body is not valid JSON
+    - **404** – no route matches the method and path
+    - **406** – the `Accept` header excludes `application/json` (e.g. `Accept: application/xml`)
+    - **415** – a POST or PUT body is not sent with `Content-Type: application/json`
+
 servers:
   - url: http://localhost:3000
 
