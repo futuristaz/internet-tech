@@ -3,6 +3,7 @@ import { readFileSync } from 'fs';
 import swaggerUi from 'swagger-ui-express';
 import { parse } from 'yaml';
 import allGameRoutes from './routes/allGames.js';
+import dlcRoutes from './routes/dlc.js';
 import gameRoutes from './routes/games.js';
 import genreRoutes from './routes/genres.js';
 
@@ -22,6 +23,7 @@ app.get('/openapi.json', (req, res) => {
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 app.use('/api/genres', genreRoutes);
 app.use('/api/genres/:genreId/games', gameRoutes);
+app.use('/api/genres/:genreId/games/:gameId/dlc', dlcRoutes);
 app.use('/api/games', allGameRoutes);
 
 app.listen(PORT, () => {

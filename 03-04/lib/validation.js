@@ -27,14 +27,7 @@ const validateGenreSchema = ajv.compile({
 });
 
 export function getGenreErrors(genre) {
-  if (validateGenreSchema(genre)) {
-    return null;
-  }
-
-  return validateGenreSchema.errors.map((error) => ({
-    path: error.instancePath,
-    message: error.message
-  }));
+  return collectErrors(validateGenreSchema, genre);
 }
 
 const validateGameSchema = ajv.compile({
@@ -42,11 +35,25 @@ const validateGameSchema = ajv.compile({
 });
 
 export function getGameErrors(game) {
-  if (validateGameSchema(game)) {
+  return collectErrors(validateGameSchema, game);
+}
+
+const validateDlcSchema = ajv.compile({
+  $ref: `${SCHEMA_ID}#/definitions/Dlc`
+});
+
+export function getDlcErrors(dlc) {
+  return collectErrors(validateDlcSchema, dlc);
+}
+
+// Runs a compiled validator; returns null when valid, otherwise a list of
+// { path, message }. Errors are read right away, as the next call overwrites them.
+function collectErrors(validate, value) {
+  if (validate(value)) {
     return null;
   }
 
-  return validateGameSchema.errors.map((error) => ({
+  return validate.errors.map((error) => ({
     path: error.instancePath,
     message: error.message
   }));
