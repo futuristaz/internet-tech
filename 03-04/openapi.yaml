@@ -46,7 +46,9 @@ paths:
       tags:
         - Genres
       summary: Create a genre
-      description: Creates a new genre, optionally with an initial list of games.
+      description: |
+        Creates a new genre, optionally with an initial list of games. Initial games get the same
+        reference checks as `POST /api/genres/{genreId}/games` (unique IDs, valid secondary genres and DLC IDs).
       requestBody:
         required: true
         content:
@@ -64,13 +66,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Genre'
         '400':
-          description: Invalid genre data
+          description: Body fails schema validation, or an initial game has an invalid reference
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValidationError'
         '409':
-          description: Genre already exists
+          description: The genre ID or an initial game's ID already exists
           content:
             application/json:
               schema:
@@ -463,6 +465,11 @@ components:
         - releaseDate
         - peakConcurrentPlayers
         - description
+      oneOf:
+        - required:
+            - price
+        - required:
+            - freeToPlay
       properties:
         id:
           type: string

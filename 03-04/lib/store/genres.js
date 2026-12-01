@@ -5,6 +5,7 @@ import {
   saveData,
   withWriteLock
 } from './db.js';
+import { assertValidGameReferences } from './gameReferences.js';
 
 export async function getGenres() {
   const data = await loadData();
@@ -24,9 +25,19 @@ export function createGenre(genre) {
       throw new DuplicateIdError(`Genre "${genre.id}" already exists`);
     }
 
-    data.genres.push(genre);
+    // Add the genre first so its initial games are checked against it like any
+    // other game, then check and add them one at a time, so duplicates within
+    // the request are caught too. Nothing is saved if any check throws.
+    const newGenre = { ...genre, games: [] };
+    data.genres.push(newGenre);
+
+    for (const game of genre.games) {
+      assertValidGameReferences(data, newGenre.id, game);
+      newGenre.games.push(game);
+    }
+
     await saveData(data);
-    return genre;
+    return newGenre;
   });
 }
 
