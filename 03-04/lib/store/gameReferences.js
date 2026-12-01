@@ -1,5 +1,12 @@
 import { DuplicateIdError, InvalidReferenceError } from './db.js';
 
+// `genreId` is added to games only in GET /api/games responses. The schema allows
+// extra fields, so drop it from incoming games to keep clients from storing it.
+export function toStoredGame(game) {
+  const { genreId, ...storedGame } = game;
+  return storedGame;
+}
+
 // Checks that the JSON Schema can't express, because they depend on other data.
 // `skipGameId` is the game being replaced (PUT), so it doesn't conflict with itself.
 // Must be called with `data` already loaded inside the write lock.

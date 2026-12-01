@@ -1,5 +1,5 @@
-import { loadData, saveData, withWriteLock } from './db.js';
-import { assertValidGameReferences } from './gameReferences.js';
+import { InvalidReferenceError, loadData, saveData, withWriteLock } from './db.js';
+import { assertValidGameReferences, toStoredGame } from './gameReferences.js';
 import { getGenreById } from './genres.js';
 
 // All games across genres. Each game gets its primary genre as `genreId`
@@ -30,11 +30,12 @@ export function createGame(genreId, game) {
       return null;
     }
 
-    assertValidGameReferences(data, genre.id, game);
+    const storedGame = toStoredGame(game);
+    assertValidGameReferences(data, genre.id, storedGame);
 
-    genre.games.push(game);
+    genre.games.push(storedGame);
     await saveData(data);
-    return game;
+    return storedGame;
   });
 }
 
@@ -59,11 +60,12 @@ export function replaceGame(genreId, gameId, game) {
       return null;
     }
 
-    assertValidGameReferences(data, genre.id, game, gameId);
+    const storedGame = toStoredGame(game);
+    assertValidGameReferences(data, genre.id, storedGame, gameId);
 
-    genre.games[gameIndex] = game;
+    genre.games[gameIndex] = storedGame;
     await saveData(data);
-    return game;
+    return storedGame;
   });
 }
 

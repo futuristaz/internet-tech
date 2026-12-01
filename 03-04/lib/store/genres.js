@@ -5,7 +5,7 @@ import {
   saveData,
   withWriteLock
 } from './db.js';
-import { assertValidGameReferences } from './gameReferences.js';
+import { assertValidGameReferences, toStoredGame } from './gameReferences.js';
 
 export async function getGenres() {
   const data = await loadData();
@@ -31,7 +31,7 @@ export function createGenre(genre) {
     const newGenre = { ...genre, games: [] };
     data.genres.push(newGenre);
 
-    for (const game of genre.games) {
+    for (const game of genre.games.map(toStoredGame)) {
       assertValidGameReferences(data, newGenre.id, game);
       newGenre.games.push(game);
     }
