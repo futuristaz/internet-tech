@@ -13,7 +13,7 @@ ajv.addSchema(steamSchema);
 
 // Same as the schema's Genre definition, except `games` may be empty:
 // new genres can be created without games, and only empty genres can be deleted.
-const validateGenre = ajv.compile({
+const validateGenreSchema = ajv.compile({
   type: 'object',
   properties: {
     id: { $ref: `${SCHEMA_ID}#/definitions/GenreId` },
@@ -26,6 +26,28 @@ const validateGenre = ajv.compile({
   additionalProperties: false
 });
 
-export function isValidGenre(genre) {
-  return validateGenre(genre);
+export function getGenreErrors(genre) {
+  if (validateGenreSchema(genre)) {
+    return null;
+  }
+
+  return validateGenreSchema.errors.map((error) => ({
+    path: error.instancePath,
+    message: error.message
+  }));
+}
+
+const validateGameSchema = ajv.compile({
+  $ref: `${SCHEMA_ID}#/definitions/Game`
+});
+
+export function getGameErrors(game) {
+  if (validateGameSchema(game)) {
+    return null;
+  }
+
+  return validateGameSchema.errors.map((error) => ({
+    path: error.instancePath,
+    message: error.message
+  }));
 }

@@ -6,7 +6,7 @@ import {
   getGenres
 } from '../lib/store/genres.js';
 import { DuplicateIdError, GenreConflictError } from '../lib/store/db.js';
-import { isValidGenre } from '../lib/validation.js';
+import { getGenreErrors } from '../lib/validation.js';
 
 const router = Router();
 
@@ -47,9 +47,12 @@ router.get('/:genreId', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  if (!isValidGenre(req.body)) {
+  const errors = getGenreErrors(req.body);
+
+  if (errors) {
     return res.status(400).json({
-      error: 'Invalid genre data'
+      error: 'Invalid genre data',
+      details: errors
     });
   }
 
