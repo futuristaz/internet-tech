@@ -2,10 +2,10 @@ import { Router } from 'express';
 import {
   createGenre,
   deleteGenre,
-  GenreConflictError,
   getGenreById,
   getGenres
-} from '../lib/store.js';
+} from '../lib/store/genres.js';
+import { DuplicateIdError, GenreConflictError } from '../lib/store/db.js';
 import { isValidGenre } from '../lib/validation.js';
 
 const router = Router();
@@ -58,7 +58,7 @@ router.post('/', async (req, res) => {
 
     return res.status(201).json(genre);
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith('Genre "')) {
+    if (error instanceof DuplicateIdError) {
       return res.status(409).json({
         error: 'Genre already exists'
       });
