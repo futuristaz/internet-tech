@@ -2,6 +2,8 @@ import express from 'express';
 import { readFileSync } from 'fs';
 import swaggerUi from 'swagger-ui-express';
 import { parse } from 'yaml';
+import allGameRoutes from './routes/allGames.js';
+import gameRoutes from './routes/games.js';
 import genreRoutes from './routes/genres.js';
 
 const app = express();
@@ -19,6 +21,8 @@ app.get('/openapi.json', (req, res) => {
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 app.use('/api/genres', genreRoutes);
+app.use('/api/genres/:genreId/games', gameRoutes);
+app.use('/api/games', allGameRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);

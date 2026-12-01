@@ -2,11 +2,15 @@ import { Router } from 'express';
 import {
   createGenre,
   deleteGenre,
-  GenreConflictError,
   getGenreById,
   getGenres
-} from '../lib/store.js';
-import { isValidGenre } from '../lib/validation.js';
+} from '../lib/store/genres.js';
+import {
+  DuplicateIdError,
+  GenreConflictError,
+  InvalidReferenceError
+} from '../lib/store/db.js';
+import { getGenreErrors } from '../lib/validation.js';
 
 const router = Router();
 
@@ -47,9 +51,12 @@ router.get('/:genreId', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  if (!isValidGenre(req.body)) {
+  const errors = getGenreErrors(req.body);
+
+  if (errors) {
     return res.status(400).json({
-      error: 'Invalid genre data'
+      error: 'Invalid genre data',
+      details: errors
     });
   }
 
@@ -58,9 +65,17 @@ router.post('/', async (req, res) => {
 
     return res.status(201).json(genre);
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith('Genre "')) {
+    // The genre ID or one of its initial games' IDs is already taken
+    if (error instanceof DuplicateIdError) {
       return res.status(409).json({
-        error: 'Genre already exists'
+        error: error.message
+      });
+    }
+
+    // One of the initial games has an invalid secondary genre or DLC ID
+    if (error instanceof InvalidReferenceError) {
+      return res.status(400).json({
+        error: error.message
       });
     }
 
