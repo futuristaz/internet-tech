@@ -44,9 +44,13 @@ function assertValidGameReferences(data, genreId, game, skipGameId = null) {
   }
 }
 
-export async function getGames() {
+// All games across genres. Each game gets its primary genre as `genreId`
+// (response only, not stored) so clients can build the nested URLs.
+export async function getAllGames() {
   const data = await loadData();
-  return data.genres.flatMap((genre) => genre.games);
+  return data.genres.flatMap((genre) =>
+    genre.games.map((game) => ({ genreId: genre.id, ...game }))
+  );
 }
 
 export async function getGamesByGenre(genreId) {
