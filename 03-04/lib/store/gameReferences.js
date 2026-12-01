@@ -35,17 +35,24 @@ export function assertValidGameReferences(data, genreId, game, skipGameId = null
 
   // 3. DLC IDs belong to this game (gm_0001 -> dlc_0001_xx) and are unique within it
   const dlcIds = (game.dlc ?? []).map((dlc) => dlc.id);
-  const gameNumber = game.id.split('_')[1];
 
   for (const dlcId of dlcIds) {
-    if (dlcId.split('_')[1] !== gameNumber) {
-      throw new InvalidReferenceError(
-        `DLC "${dlcId}" does not belong to game "${game.id}" (expected dlc_${gameNumber}_xx)`
-      );
-    }
+    assertDlcBelongsToGame(game.id, dlcId);
   }
 
   if (new Set(dlcIds).size !== dlcIds.length) {
     throw new InvalidReferenceError(`Game "${game.id}" has duplicate DLC IDs`);
+  }
+}
+
+// A DLC ID carries its game's number: gm_0002 -> dlc_0002_xx.
+// Since game IDs are unique, this plus per-game uniqueness makes DLC IDs unique everywhere.
+export function assertDlcBelongsToGame(gameId, dlcId) {
+  const gameNumber = gameId.split('_')[1];
+
+  if (dlcId.split('_')[1] !== gameNumber) {
+    throw new InvalidReferenceError(
+      `DLC "${dlcId}" does not belong to game "${gameId}" (expected dlc_${gameNumber}_xx)`
+    );
   }
 }

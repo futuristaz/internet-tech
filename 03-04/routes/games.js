@@ -6,26 +6,11 @@ import {
   getGamesByGenre,
   replaceGame
 } from '../lib/store/games.js';
-import { DuplicateIdError, InvalidReferenceError } from '../lib/store/db.js';
 import { getGameErrors } from '../lib/validation.js';
+import { sendStoreError } from './sendStoreError.js';
 
 // Mounted at /api/genres/:genreId/games; mergeParams exposes :genreId here.
 const router = Router({ mergeParams: true });
-
-// Maps store errors from create/replace to responses; returns false if unhandled.
-function sendStoreError(res, error) {
-  if (error instanceof DuplicateIdError) {
-    res.status(409).json({ error: error.message });
-    return true;
-  }
-
-  if (error instanceof InvalidReferenceError) {
-    res.status(400).json({ error: error.message });
-    return true;
-  }
-
-  return false;
-}
 
 router.get('/', async (req, res) => {
   try {
