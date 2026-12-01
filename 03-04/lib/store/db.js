@@ -5,6 +5,7 @@ const DATA_FILE = fileURLToPath(new URL('../../data/steam.json', import.meta.url
 
 export class DuplicateIdError extends Error {}
 export class GenreConflictError extends Error {}
+export class InvalidReferenceError extends Error {}
 
 export async function loadData() {
   return JSON.parse(await readFile(DATA_FILE, 'utf-8'));
